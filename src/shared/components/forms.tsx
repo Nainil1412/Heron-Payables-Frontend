@@ -28,6 +28,7 @@ export function Form({ children, onSubmit, ...props }: React.FormHTMLAttributes<
     <form
       {...props}
       noValidate
+      onInvalidCapture={(event) => { event.preventDefault(); props.onInvalidCapture?.(event); }}
       onSubmit={(event) => {
         setValidationError('');
         for (const element of Array.from(event.currentTarget.elements)) {
@@ -40,7 +41,8 @@ export function Form({ children, onSubmit, ...props }: React.FormHTMLAttributes<
             element.disabled
           )
             continue;
-          const label = element.labels?.[0]?.textContent?.trim() || 'This field';
+          const trigger = element instanceof HTMLSelectElement && element.dataset.selectTrigger ? document.getElementById(element.dataset.selectTrigger) as HTMLButtonElement | null : null;
+          const label = trigger?.labels?.[0]?.textContent?.trim() || element.labels?.[0]?.textContent?.trim() || 'This field';
           let error = '';
           if (element.required && !element.value.trim()) error = label + ' is required.';
           else if (
@@ -62,11 +64,13 @@ export function Form({ children, onSubmit, ...props }: React.FormHTMLAttributes<
           if (error) {
             event.preventDefault();
             element.setAttribute('aria-invalid', 'true');
+            trigger?.setAttribute('aria-invalid', 'true');
             setValidationError(error);
-            element.focus();
+            (trigger || element).focus();
             return;
           }
           element.removeAttribute('aria-invalid');
+          trigger?.removeAttribute('aria-invalid');
         }
         onSubmit?.(event);
       }}

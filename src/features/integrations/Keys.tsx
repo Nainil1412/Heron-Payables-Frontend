@@ -1,3 +1,4 @@
+import { CustomSelect } from '../../shared/components/CustomSelect';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { type Obj, api, Badge, Field, ErrorBox, Empty, Modal, useData, Form } from '../../shared';
@@ -114,13 +115,13 @@ export function Keys() {
               />
             </Field>
             <Field label="Access">
-              <select
+              <CustomSelect
                 value={form.scope}
                 onChange={(e) => setForm({ ...form, scope: e.target.value })}
               >
                 <option value="read">Read-only</option>
                 <option value="write">Read-write</option>
-              </select>
+              </CustomSelect>
             </Field>
             <ErrorBox error={err} />
             <div className="form-actions">

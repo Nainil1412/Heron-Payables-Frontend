@@ -1,3 +1,4 @@
+import { CustomSelect } from '../../shared/components/CustomSelect';
 import { PersonalTimezoneForm } from './PersonalTimezoneForm';
 import { useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
@@ -281,14 +282,14 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
               </Field>
             ))}
             <Field label="Role">
-              <select
+              <CustomSelect
                 value={userForm.role}
                 onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
               >
                 {['Clerk', 'Approver', 'Admin'].map((r) => (
                   <option key={r}>{r}</option>
                 ))}
-              </select>
+              </CustomSelect>
             </Field>
             <ErrorBox error={err} />
             {userForm.id && (

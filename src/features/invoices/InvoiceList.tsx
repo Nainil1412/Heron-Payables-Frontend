@@ -1,3 +1,4 @@
+import { CustomSelect } from '../../shared/components/CustomSelect';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, Search, Download } from 'lucide-react';
 import { type Obj, api, states, ErrorBox, useData } from '../../shared';
@@ -54,7 +55,7 @@ export function InvoiceList({
               onChange={(e) => filter('search', e.target.value)}
             />
           </div>
-          <select
+          <CustomSelect
             aria-label="Filter by state"
             value={filters.state}
             onChange={(e) => filter('state', e.target.value)}
@@ -63,9 +64,9 @@ export function InvoiceList({
             {states.map((s) => (
               <option key={s}>{s}</option>
             ))}
-          </select>
+          </CustomSelect>
           {me.role !== 'Approver' && (
-            <select
+            <CustomSelect
               aria-label="Filter by supplier"
               value={filters.supplier}
               onChange={(e) => filter('supplier', e.target.value)}
@@ -76,9 +77,9 @@ export function InvoiceList({
                   {s.name}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           )}
-          <select
+          <CustomSelect
             aria-label="Filter by approver"
             value={filters.approver}
             onChange={(e) => filter('approver', e.target.value)}
@@ -91,7 +92,7 @@ export function InvoiceList({
                   {u.name}
                 </option>
               ))}
-          </select>
+          </CustomSelect>
         </div>
         <div className="filterbar subfilters">
           <label>
@@ -112,7 +113,7 @@ export function InvoiceList({
               onChange={(e) => filter('to', e.target.value)}
             />
           </label>
-          <select
+          <CustomSelect
             aria-label="Sort invoices"
             value={filters.sort}
             onChange={(e) => filter('sort', e.target.value)}
@@ -122,15 +123,15 @@ export function InvoiceList({
             <option value="total">Amount</option>
             <option value="due_date">Due date</option>
             <option value="updated_at">Last changed</option>
-          </select>
-          <select
+          </CustomSelect>
+          <CustomSelect
             aria-label="Sort direction"
             value={filters.direction}
             onChange={(e) => filter('direction', e.target.value)}
           >
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
-          </select>
+          </CustomSelect>
           <button
             className="secondary"
             onClick={async () => {

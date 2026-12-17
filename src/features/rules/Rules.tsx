@@ -1,3 +1,4 @@
+import { CustomSelect } from '../../shared/components/CustomSelect';
 import { useState } from 'react';
 import { ArrowUp, ArrowDown, Plus, GitBranch, X } from 'lucide-react';
 import {
@@ -189,19 +190,19 @@ export function Rules() {
                 />
               </Field>
               <Field label="Match conditions">
-                <select
+                <CustomSelect
                   value={form.logic}
                   onChange={(e) => setForm({ ...form, logic: e.target.value })}
                 >
                   <option value="AND">All conditions (AND)</option>
                   <option value="OR">Any condition (OR)</option>
-                </select>
+                </CustomSelect>
               </Field>
             </div>
             <div className="conditions">
               {form.conditions.map((c: Obj, n: number) => (
                 <div className="condition" key={n}>
-                  <select
+                  <CustomSelect
                     aria-label={`Condition ${n + 1} field`}
                     value={c.field}
                     onChange={(e) => {
@@ -217,8 +218,8 @@ export function Rules() {
                     {['amount', 'currency', 'category', 'supplier'].map((v) => (
                       <option key={v}>{v}</option>
                     ))}
-                  </select>
-                  <select
+                  </CustomSelect>
+                  <CustomSelect
                     aria-label={`Condition ${n + 1} operator`}
                     value={c.op}
                     onChange={(e) => {
@@ -246,7 +247,7 @@ export function Rules() {
                         {v === 'in' ? 'is one of' : v.replaceAll('_', ' ')}
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
                   {c.op === 'in' ? (
                     <input
                       aria-label={`Condition ${n + 1} values`}
@@ -268,7 +269,7 @@ export function Rules() {
                       }
                     />
                   ) : c.field === 'category' ? (
-                    <select
+                    <CustomSelect
                       aria-label={`Condition ${n + 1} value`}
                       value={c.value}
                       onChange={(e) => cond(n, 'value', e.target.value)}
@@ -277,9 +278,9 @@ export function Rules() {
                       {categories.map((v) => (
                         <option key={v}>{v}</option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   ) : c.field === 'supplier' ? (
-                    <select
+                    <CustomSelect
                       aria-label={`Condition ${n + 1} value`}
                       value={c.value}
                       onChange={(e) => cond(n, 'value', Number(e.target.value))}
@@ -290,7 +291,7 @@ export function Rules() {
                           {s.name}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   ) : (
                     <input
                       aria-label={`Condition ${n + 1} value`}
@@ -346,49 +347,49 @@ export function Rules() {
             <hr />
             <div className="form-grid">
               <Field label="Outcome">
-                <select
+                <CustomSelect
                   value={form.outcome}
                   onChange={(e) => setForm({ ...form, outcome: e.target.value })}
                 >
                   <option value="approve">Require approvals</option>
                   <option value="reject">Reject automatically</option>
-                </select>
+                </CustomSelect>
               </Field>
               {form.outcome === 'approve' ? (
                 <>
                   <Field label="Number of approvals">
-                    <select
+                    <CustomSelect
                       value={form.count}
                       onChange={(e) => setForm({ ...form, count: Number(e.target.value) })}
                     >
                       {[1, 2, 3].map((n) => (
                         <option key={n}>{n}</option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </Field>
                   <Field label="Eligible people">
-                    <select
+                    <CustomSelect
                       value={form.group}
                       onChange={(e) => setForm({ ...form, group: e.target.value })}
                     >
                       <option value="approvers">All Approvers</option>
                       <option value="admins">All Admins</option>
                       <option value="named">Named users</option>
-                    </select>
+                    </CustomSelect>
                   </Field>
                   <Field label="Priority">
-                    <select
+                    <CustomSelect
                       value={form.priority}
                       onChange={(e) => setForm({ ...form, priority: e.target.value })}
                     >
                       {['Low', 'Normal', 'High', 'Urgent'].map((v) => (
                         <option key={v}>{v}</option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </Field>
                   {form.group === 'named' && (
                     <Field label="Named users">
-                      <select
+                      <CustomSelect
                         multiple
                         required
                         value={form.users.map(String)}
@@ -406,7 +407,7 @@ export function Rules() {
                               {u.name} · {u.role}
                             </option>
                           ))}
-                      </select>
+                      </CustomSelect>
                     </Field>
                   )}
                 </>

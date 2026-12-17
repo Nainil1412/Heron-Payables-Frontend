@@ -1,3 +1,4 @@
+import { CustomSelect } from '../../shared/components/CustomSelect';
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { type Obj, stamp, ErrorBox, Empty, useData } from '../../shared';
@@ -13,7 +14,7 @@ export function Audit({ me }: { me: Obj }) {
   return (
     <>
       <div className="filterbar">
-        <select
+        <CustomSelect
           aria-label="Audit entity type"
           value={type}
           onChange={(e) => {
@@ -35,7 +36,7 @@ export function Audit({ me }: { me: Obj }) {
           ].map((t) => (
             <option key={t}>{t}</option>
           ))}
-        </select>
+        </CustomSelect>
         <button className="secondary" onClick={load}>
           <RefreshCw size={15} /> Refresh
         </button>

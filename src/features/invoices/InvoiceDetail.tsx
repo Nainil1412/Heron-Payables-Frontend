@@ -1,3 +1,4 @@
+import { CustomSelect } from '../../shared/components/CustomSelect';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowUpRight,
@@ -298,7 +299,7 @@ export function InvoiceDetail({
               >
                 <div className="form-grid">
                   <Field label="Supplier" hint={confidenceText(i.confidence?.supplier_name)}>
-                    <select
+                    <CustomSelect
                       required
                       value={form.supplier_id}
                       onChange={(e) => setForm({ ...form, supplier_id: e.target.value })}
@@ -309,7 +310,7 @@ export function InvoiceDetail({
                           {s.name}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </Field>
                   {[
                     ['invoice_number', 'Invoice number', 'text'],
@@ -332,14 +333,14 @@ export function InvoiceDetail({
                     </Field>
                   ))}
                   <Field label="Category" hint={confidenceText(i.confidence?.category)}>
-                    <select
+                    <CustomSelect
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
                     >
                       {categories.map((c) => (
                         <option key={c}>{c}</option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </Field>
                 </div>
                 <div className="form-actions">
@@ -575,7 +576,7 @@ export function InvoiceDetail({
                 label="Approvers"
                 hint="Select enough people to complete the remaining approvals."
               >
-                <select
+                <CustomSelect
                   required
                   multiple
                   value={assignees.map(String)}
@@ -598,7 +599,7 @@ export function InvoiceDetail({
                         {u.name} · {u.role}
                       </option>
                     ))}
-                </select>
+                </CustomSelect>
               </Field>
             )}
             <ErrorBox error={err} />
