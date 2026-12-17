@@ -58,9 +58,9 @@ export function Modal({
         first.focus();
       }
     };
-    document.addEventListener('keydown', keydown, true);
+    document.addEventListener('keydown', keydown);
     return () => {
-      document.removeEventListener('keydown', keydown, true);
+      document.removeEventListener('keydown', keydown);
       if (trigger?.isConnected) trigger.focus();
     };
   }, []);
