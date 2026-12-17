@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { api, Field, ErrorBox, Form } from '../../shared';
 
@@ -6,7 +6,16 @@ export function Login({ done }: { done: () => void }) {
   const [email, setEmail] = useState(''),
     [password, setPassword] = useState(''),
     [error, setError] = useState(''),
+    [emailError, setEmailError] = useState(''),
+    [passwordError, setPasswordError] = useState(''),
     [busy, setBusy] = useState(false);
+  const emailInput = useRef<HTMLInputElement>(null);
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const clearErrors = () => {
+    setError('');
+    setEmailError('');
+    setPasswordError('');
+  };
   return (
     <main className="login">
       <div className="login-story">
@@ -33,14 +42,22 @@ export function Login({ done }: { done: () => void }) {
       </div>
       <div className="login-main">
         <Form
+          onValidationError={clearErrors}
           onSubmit={async (e) => {
             e.preventDefault();
+            clearErrors();
             setBusy(true);
             try {
               await api('/auth/login', 'POST', { email, password });
               done();
             } catch (e: any) {
-              setError(e.message);
+              if (e.field === 'email') {
+                setEmailError(e.message);
+                emailInput.current?.focus();
+              } else if (e.field === 'password') {
+                setPasswordError(e.message);
+                passwordInput.current?.focus();
+              } else setError(e.message);
             } finally {
               setBusy(false);
             }
@@ -50,23 +67,33 @@ export function Login({ done }: { done: () => void }) {
           <h2>Welcome back</h2>
           <p>Sign in to keep things moving.</p>
           <ErrorBox error={error} />
-          <Field label="Email address">
+          <Field label="Email address" error={emailError}>
             <input
+              ref={emailInput}
               type="email"
+              maxLength={190}
               required
               autoComplete="username"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                clearErrors();
+                setEmail(e.target.value);
+              }}
               placeholder="you@company.com"
             />
           </Field>
-          <Field label="Password">
+          <Field label="Password" error={passwordError}>
             <input
+              ref={passwordInput}
               type="password"
+              maxLength={128}
               required
               autoComplete="current-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                clearErrors();
+                setPassword(e.target.value);
+              }}
             />
           </Field>
           <button className="primary wide" disabled={busy}>
