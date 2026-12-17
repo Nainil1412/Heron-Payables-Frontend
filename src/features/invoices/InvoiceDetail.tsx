@@ -1,3 +1,4 @@
+import { PdfPreview } from '../../shared/components/PdfPreview';
 import { CustomSelect } from '../../shared/components/CustomSelect';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -506,7 +507,7 @@ export function InvoiceDetail({
               Open PDF <ArrowUpRight size={15} />
             </a>
           </div>
-          <iframe title="Original invoice PDF" src={`/api/invoices/${id}/document`} />
+          <PdfPreview src={`/api/invoices/${id}/document`} />
         </section>
       </div>
       {action && (
