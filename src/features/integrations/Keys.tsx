@@ -1,18 +1,28 @@
-import { CustomSelect } from '../../shared/components/CustomSelect';
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
-import { type Obj, api, Badge, Field, ErrorBox, Empty, Modal, useData, Form } from '../../shared';
+import { CustomSelect } from "../../shared/components/CustomSelect";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import {
+  type Obj,
+  api,
+  Badge,
+  Field,
+  ErrorBox,
+  Empty,
+  Modal,
+  useData,
+  Form,
+} from "../../shared";
 
 export function Keys() {
-  const { data, error, load } = useData('/manage/keys');
+  const { data, error, load } = useData("/manage/keys");
   const [form, setForm] = useState<Obj | null>(null),
-    [created, setCreated] = useState(''),
-    [err, setErr] = useState('');
+    [created, setCreated] = useState(""),
+    [err, setErr] = useState("");
   return (
     <>
       <div className="section-actions">
         <span className="muted">
-          120 requests per minute per key ·{' '}
+          120 requests per minute per key ·{" "}
           <a href="/api/openapi.json" target="_blank">
             OpenAPI specification
           </a>
@@ -20,8 +30,8 @@ export function Keys() {
         <button
           className="primary"
           onClick={() => {
-            setForm({ name: '', scope: 'read' });
-            setErr('');
+            setForm({ name: "", scope: "read" });
+            setErr("");
           }}
         >
           <Plus size={16} /> Create API key
@@ -32,7 +42,7 @@ export function Keys() {
         <div className="secret">
           <strong>Copy your key now. It will not be shown again.</strong>
           <code>{created}</code>
-          <button className="secondary" onClick={() => setCreated('')}>
+          <button className="secondary" onClick={() => setCreated("")}>
             I’ve saved it
           </button>
         </div>
@@ -58,9 +68,9 @@ export function Keys() {
                   <td>
                     <code>{k.prefix}…</code>
                   </td>
-                  <td>{k.scope === 'write' ? 'Read-write' : 'Read-only'}</td>
+                  <td>{k.scope === "write" ? "Read-write" : "Read-only"}</td>
                   <td>
-                    <Badge value={k.revoked ? 'Revoked' : 'Active'} />
+                    <Badge value={k.revoked ? "Revoked" : "Active"} />
                   </td>
                   <td>
                     {!k.revoked && (
@@ -68,10 +78,12 @@ export function Keys() {
                         className="danger"
                         onClick={async () => {
                           if (
-                            confirm('Revoke this key? Partner requests using it will stop working.')
+                            confirm(
+                              "Revoke this key? Partner requests using it will stop working.",
+                            )
                           ) {
                             try {
-                              await api('/manage/keys/' + k.id, 'DELETE');
+                              await api("/manage/keys/" + k.id, "DELETE");
                               load();
                             } catch (e: any) {
                               setErr(e.message);
@@ -88,7 +100,10 @@ export function Keys() {
             </tbody>
           </table>
         ) : (
-          <Empty title="No API keys" text="Create a key for a trusted partner system." />
+          <Empty
+            title="No API keys"
+            text="Create a key for a trusted partner system."
+          />
         )}
       </section>
       {form && (
@@ -97,7 +112,7 @@ export function Keys() {
             onSubmit={async (e) => {
               e.preventDefault();
               try {
-                const k = await api('/manage/keys', 'POST', form);
+                const k = await api("/manage/keys", "POST", form);
                 setCreated(k.key);
                 setForm(null);
                 load();

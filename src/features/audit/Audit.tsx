@@ -1,15 +1,18 @@
-import { CustomSelect } from '../../shared/components/CustomSelect';
-import { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { type Obj, stamp, ErrorBox, Empty, useData } from '../../shared';
+import { CustomSelect } from "../../shared/components/CustomSelect";
+import { useState } from "react";
+import { RefreshCw } from "lucide-react";
+import { type Obj, stamp, ErrorBox, Empty, useData } from "../../shared";
 
 export function Audit({ me }: { me: Obj }) {
-  const [type, setType] = useState('');
-  const [before, setBefore] = useState(''),
+  const [type, setType] = useState("");
+  const [before, setBefore] = useState(""),
     [pages, setPages] = useState<string[]>([]);
   const { data, error, load } = useData(
-    '/manage/audit?' +
-      new URLSearchParams({ ...(type ? { type } : {}), ...(before ? { before } : {}) }),
+    "/manage/audit?" +
+      new URLSearchParams({
+        ...(type ? { type } : {}),
+        ...(before ? { before } : {}),
+      }),
   );
   return (
     <>
@@ -19,20 +22,20 @@ export function Audit({ me }: { me: Obj }) {
           value={type}
           onChange={(e) => {
             setType(e.target.value);
-            setBefore('');
+            setBefore("");
             setPages([]);
           }}
         >
           <option value="">All records</option>
           {[
-            'invoice',
-            'supplier',
-            'rule',
-            'api_key',
-            'organisation',
-            'user',
-            'exchange_rate',
-            'webhook',
+            "invoice",
+            "supplier",
+            "rule",
+            "api_key",
+            "organisation",
+            "user",
+            "exchange_rate",
+            "webhook",
           ].map((t) => (
             <option key={t}>{t}</option>
           ))}

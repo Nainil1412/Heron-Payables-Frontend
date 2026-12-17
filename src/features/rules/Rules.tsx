@@ -1,6 +1,6 @@
-import { CustomSelect } from '../../shared/components/CustomSelect';
-import { useState } from 'react';
-import { ArrowUp, ArrowDown, Plus, GitBranch, X } from 'lucide-react';
+import { CustomSelect } from "../../shared/components/CustomSelect";
+import { useState } from "react";
+import { ArrowUp, ArrowDown, Plus, GitBranch, X } from "lucide-react";
 import {
   type Obj,
   api,
@@ -11,33 +11,37 @@ import {
   Modal,
   useData,
   Form,
-} from '../../shared';
+} from "../../shared";
 
 export const newRule = () => ({
-  name: '',
+  name: "",
   enabled: true,
-  logic: 'AND',
-  conditions: [{ field: 'amount', op: 'greater_than', value: 5000 }],
-  outcome: 'approve',
+  logic: "AND",
+  conditions: [{ field: "amount", op: "greater_than", value: 5000 }],
+  outcome: "approve",
   count: 1,
-  group: 'approvers',
+  group: "approvers",
   users: [],
-  priority: 'Normal',
-  reason: '',
+  priority: "Normal",
+  reason: "",
 });
 
 export function Rules() {
-  const { data, error, load } = useData('/manage/rules');
-  const users = useData('/manage/users'),
-    suppliers = useData('/manage/suppliers');
+  const { data, error, load } = useData("/manage/rules");
+  const users = useData("/manage/users"),
+    suppliers = useData("/manage/suppliers");
   const [form, setForm] = useState<Obj | null>(null),
-    [err, setErr] = useState(''),
+    [err, setErr] = useState(""),
     [busy, setBusy] = useState(false);
   const save = async () => {
     if (!form) return;
     setBusy(true);
     try {
-      await api('/manage/rules' + (form.id ? '/' + form.id : ''), form.id ? 'PATCH' : 'POST', form);
+      await api(
+        "/manage/rules" + (form.id ? "/" + form.id : ""),
+        form.id ? "PATCH" : "POST",
+        form,
+      );
       setForm(null);
       load();
     } catch (e: any) {
@@ -50,7 +54,7 @@ export function Rules() {
     const ids = data.map((r: Obj) => r.id);
     [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
     try {
-      await api('/manage/rules/reorder', 'POST', { ids });
+      await api("/manage/rules/reorder", "POST", { ids });
       load();
     } catch (e: any) {
       setErr(e.message);
@@ -66,12 +70,14 @@ export function Rules() {
   return (
     <>
       <div className="section-actions">
-        <p className="muted">Rules run from top to bottom. The first match decides.</p>
+        <p className="muted">
+          Rules run from top to bottom. The first match decides.
+        </p>
         <button
           className="primary"
           onClick={() => {
             setForm(newRule());
-            setErr('');
+            setErr("");
           }}
         >
           <Plus size={16} /> Create rule
@@ -80,26 +86,31 @@ export function Rules() {
       <ErrorBox error={error || err} />
       <div className="rule-list">
         {data?.map((r: Obj, index: number) => (
-          <section className={'panel rule-card ' + (!r.enabled ? 'disabled' : '')} key={r.id}>
-            <div className="rule-number">{String(index + 1).padStart(2, '0')}</div>
+          <section
+            className={"panel rule-card " + (!r.enabled ? "disabled" : "")}
+            key={r.id}
+          >
+            <div className="rule-number">
+              {String(index + 1).padStart(2, "0")}
+            </div>
             <div className="rule-body">
               <div className="rule-heading">
                 <h2>{r.name}</h2>
-                <Badge value={r.enabled ? 'Active' : 'Disabled'} />
+                <Badge value={r.enabled ? "Active" : "Disabled"} />
               </div>
               <p>
                 {r.conditions
                   .map(
                     (c: Obj) =>
-                      `${c.field} ${c.op.replaceAll('_', ' ')} ${Array.isArray(c.value) ? c.value.join(', ') : c.value}`,
+                      `${c.field} ${c.op.replaceAll("_", " ")} ${Array.isArray(c.value) ? c.value.join(", ") : c.value}`,
                   )
                   .join(` ${r.logic} `)}
               </p>
               <span className="rule-outcome">
                 <GitBranch size={15} />
-                {r.outcome === 'reject'
+                {r.outcome === "reject"
                   ? `Auto reject: ${r.reason}`
-                  : `Require ${r.count} approval${r.count > 1 ? 's' : ''} · ${r.group === 'named' ? 'named users' : r.group} · ${r.priority} priority`}
+                  : `Require ${r.count} approval${r.count > 1 ? "s" : ""} · ${r.group === "named" ? "named users" : r.group} · ${r.priority} priority`}
               </span>
             </div>
             <div className="rule-controls">
@@ -123,7 +134,7 @@ export function Rules() {
                 className="secondary"
                 onClick={() => {
                   setForm(structuredClone(r));
-                  setErr('');
+                  setErr("");
                 }}
               >
                 Edit
@@ -132,14 +143,17 @@ export function Rules() {
                 className="text-button"
                 onClick={async () => {
                   try {
-                    await api('/manage/rules/' + r.id, 'PATCH', { ...r, enabled: !r.enabled });
+                    await api("/manage/rules/" + r.id, "PATCH", {
+                      ...r,
+                      enabled: !r.enabled,
+                    });
                     load();
                   } catch (e: any) {
                     setErr(e.message);
                   }
                 }}
               >
-                {r.enabled ? 'Disable' : 'Enable'}
+                {r.enabled ? "Disable" : "Enable"}
               </button>
               <button
                 className="icon danger"
@@ -151,7 +165,7 @@ export function Rules() {
                     )
                   ) {
                     try {
-                      await api('/manage/rules/' + r.id, 'DELETE');
+                      await api("/manage/rules/" + r.id, "DELETE");
                       load();
                     } catch (e: any) {
                       setErr(e.message);
@@ -166,12 +180,12 @@ export function Rules() {
         ))}
       </div>
       <div className="info-note">
-        <GitBranch size={18} /> If no rule matches: one approval from any Approver, at Normal
-        priority.
+        <GitBranch size={18} /> If no rule matches: one approval from any
+        Approver, at Normal priority.
       </div>
       {form && (
         <Modal
-          title={form.id ? 'Edit approval rule' : 'Create approval rule'}
+          title={form.id ? "Edit approval rule" : "Create approval rule"}
           close={() => setForm(null)}
         >
           <Form
@@ -209,13 +223,13 @@ export function Rules() {
                       const conditions = [...form.conditions];
                       conditions[n] = {
                         field: e.target.value,
-                        op: 'equals',
-                        value: e.target.value === 'amount' ? 0 : '',
+                        op: "equals",
+                        value: e.target.value === "amount" ? 0 : "",
                       };
                       setForm({ ...form, conditions });
                     }}
                   >
-                    {['amount', 'currency', 'category', 'supplier'].map((v) => (
+                    {["amount", "currency", "category", "supplier"].map((v) => (
                       <option key={v}>{v}</option>
                     ))}
                   </CustomSelect>
@@ -228,7 +242,7 @@ export function Rules() {
                         ...c,
                         op: e.target.value,
                         value:
-                          e.target.value === 'in'
+                          e.target.value === "in"
                             ? [c.value].flat()
                             : Array.isArray(c.value)
                               ? c.value[0]
@@ -238,52 +252,56 @@ export function Rules() {
                     }}
                   >
                     {[
-                      'equals',
-                      'not_equals',
-                      ...(c.field === 'amount' ? ['greater_than', 'less_than'] : []),
-                      'in',
+                      "equals",
+                      "not_equals",
+                      ...(c.field === "amount"
+                        ? ["greater_than", "less_than"]
+                        : []),
+                      "in",
                     ].map((v) => (
                       <option value={v} key={v}>
-                        {v === 'in' ? 'is one of' : v.replaceAll('_', ' ')}
+                        {v === "in" ? "is one of" : v.replaceAll("_", " ")}
                       </option>
                     ))}
                   </CustomSelect>
-                  {c.op === 'in' ? (
+                  {c.op === "in" ? (
                     <input
                       aria-label={`Condition ${n + 1} values`}
                       required
                       placeholder="Comma separated values"
-                      value={Array.isArray(c.value) ? c.value.join(',') : c.value}
+                      value={
+                        Array.isArray(c.value) ? c.value.join(",") : c.value
+                      }
                       onChange={(e) =>
                         cond(
                           n,
-                          'value',
+                          "value",
                           e.target.value
-                            .split(',')
+                            .split(",")
                             .map((v) =>
-                              c.field === 'amount' || c.field === 'supplier'
+                              c.field === "amount" || c.field === "supplier"
                                 ? Number(v.trim())
                                 : v.trim(),
                             ),
                         )
                       }
                     />
-                  ) : c.field === 'category' ? (
+                  ) : c.field === "category" ? (
                     <CustomSelect
                       aria-label={`Condition ${n + 1} value`}
                       value={c.value}
-                      onChange={(e) => cond(n, 'value', e.target.value)}
+                      onChange={(e) => cond(n, "value", e.target.value)}
                     >
                       <option value="">Choose category</option>
                       {categories.map((v) => (
                         <option key={v}>{v}</option>
                       ))}
                     </CustomSelect>
-                  ) : c.field === 'supplier' ? (
+                  ) : c.field === "supplier" ? (
                     <CustomSelect
                       aria-label={`Condition ${n + 1} value`}
                       value={c.value}
-                      onChange={(e) => cond(n, 'value', Number(e.target.value))}
+                      onChange={(e) => cond(n, "value", Number(e.target.value))}
                     >
                       <option value="">Choose supplier</option>
                       {suppliers.data?.map((s: Obj) => (
@@ -296,16 +314,18 @@ export function Rules() {
                     <input
                       aria-label={`Condition ${n + 1} value`}
                       required
-                      type={c.field === 'amount' ? 'number' : 'text'}
+                      type={c.field === "amount" ? "number" : "text"}
                       min="0"
                       step=".01"
                       value={c.value}
-                      placeholder={c.field === 'amount' ? 'Base currency amount' : 'GBP'}
+                      placeholder={
+                        c.field === "amount" ? "Base currency amount" : "GBP"
+                      }
                       onChange={(e) =>
                         cond(
                           n,
-                          'value',
-                          c.field === 'amount'
+                          "value",
+                          c.field === "amount"
                             ? Number(e.target.value)
                             : e.target.value.toUpperCase(),
                         )
@@ -320,7 +340,9 @@ export function Rules() {
                     onClick={() =>
                       setForm({
                         ...form,
-                        conditions: form.conditions.filter((_: any, i: number) => n !== i),
+                        conditions: form.conditions.filter(
+                          (_: any, i: number) => n !== i,
+                        ),
                       })
                     }
                   >
@@ -337,7 +359,7 @@ export function Rules() {
                   ...form,
                   conditions: [
                     ...form.conditions,
-                    { field: 'currency', op: 'equals', value: 'GBP' },
+                    { field: "currency", op: "equals", value: "GBP" },
                   ],
                 })
               }
@@ -349,18 +371,22 @@ export function Rules() {
               <Field label="Outcome">
                 <CustomSelect
                   value={form.outcome}
-                  onChange={(e) => setForm({ ...form, outcome: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, outcome: e.target.value })
+                  }
                 >
                   <option value="approve">Require approvals</option>
                   <option value="reject">Reject automatically</option>
                 </CustomSelect>
               </Field>
-              {form.outcome === 'approve' ? (
+              {form.outcome === "approve" ? (
                 <>
                   <Field label="Number of approvals">
                     <CustomSelect
                       value={form.count}
-                      onChange={(e) => setForm({ ...form, count: Number(e.target.value) })}
+                      onChange={(e) =>
+                        setForm({ ...form, count: Number(e.target.value) })
+                      }
                     >
                       {[1, 2, 3].map((n) => (
                         <option key={n}>{n}</option>
@@ -370,7 +396,9 @@ export function Rules() {
                   <Field label="Eligible people">
                     <CustomSelect
                       value={form.group}
-                      onChange={(e) => setForm({ ...form, group: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, group: e.target.value })
+                      }
                     >
                       <option value="approvers">All Approvers</option>
                       <option value="admins">All Admins</option>
@@ -380,14 +408,16 @@ export function Rules() {
                   <Field label="Priority">
                     <CustomSelect
                       value={form.priority}
-                      onChange={(e) => setForm({ ...form, priority: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, priority: e.target.value })
+                      }
                     >
-                      {['Low', 'Normal', 'High', 'Urgent'].map((v) => (
+                      {["Low", "Normal", "High", "Urgent"].map((v) => (
                         <option key={v}>{v}</option>
                       ))}
                     </CustomSelect>
                   </Field>
-                  {form.group === 'named' && (
+                  {form.group === "named" && (
                     <Field label="Named users">
                       <CustomSelect
                         multiple
@@ -396,12 +426,14 @@ export function Rules() {
                         onChange={(e) =>
                           setForm({
                             ...form,
-                            users: Array.from(e.target.selectedOptions, (o) => Number(o.value)),
+                            users: Array.from(e.target.selectedOptions, (o) =>
+                              Number(o.value),
+                            ),
                           })
                         }
                       >
                         {users.data
-                          ?.filter((u: Obj) => u.role !== 'Clerk' && u.active)
+                          ?.filter((u: Obj) => u.role !== "Clerk" && u.active)
                           .map((u: Obj) => (
                             <option key={u.id} value={u.id}>
                               {u.name} · {u.role}
@@ -417,7 +449,9 @@ export function Rules() {
                     required
                     maxLength={1000}
                     value={form.reason}
-                    onChange={(e) => setForm({ ...form, reason: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, reason: e.target.value })
+                    }
                   />
                 </Field>
               )}
@@ -426,13 +460,19 @@ export function Rules() {
               <input
                 type="checkbox"
                 checked={form.enabled}
-                onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-              />{' '}
+                onChange={(e) =>
+                  setForm({ ...form, enabled: e.target.checked })
+                }
+              />{" "}
               Rule enabled
             </label>
             <ErrorBox error={err} />
             <div className="form-actions">
-              <button className="secondary" type="button" onClick={() => setForm(null)}>
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => setForm(null)}
+              >
                 Cancel
               </button>
               <button className="primary" disabled={busy}>

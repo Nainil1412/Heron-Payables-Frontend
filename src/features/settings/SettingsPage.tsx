@@ -1,22 +1,39 @@
-import { CustomSelect } from '../../shared/components/CustomSelect';
-import { PersonalTimezoneForm } from './PersonalTimezoneForm';
-import { useState } from 'react';
-import { Plus, RefreshCw } from 'lucide-react';
-import { type Obj, api, date, Field, ErrorBox, Modal, useData, Form } from '../../shared';
+import { CustomSelect } from "../../shared/components/CustomSelect";
+import { PersonalTimezoneForm } from "./PersonalTimezoneForm";
+import { useState } from "react";
+import { Plus, RefreshCw } from "lucide-react";
+import {
+  type Obj,
+  api,
+  date,
+  Field,
+  ErrorBox,
+  Modal,
+  useData,
+  Form,
+} from "../../shared";
 
-export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: () => void }) {
+export function SettingsPage({
+  me,
+  org,
+  reload,
+}: {
+  me: Obj;
+  org: Obj;
+  reload: () => void;
+}) {
   const [form, setForm] = useState({ ...org }),
-    [err, setErr] = useState(''),
-    [message, setMessage] = useState(''),
+    [err, setErr] = useState(""),
+    [message, setMessage] = useState(""),
     [userForm, setUserForm] = useState<Obj | null>(null),
     [rate, setRate] = useState<Obj>({
-      currency: 'USD',
+      currency: "USD",
       rate_date: new Date().toISOString().slice(0, 10),
-      rate: '',
+      rate: "",
     });
-  const rates = useData('/manage/rates'),
-    users = useData('/manage/users'),
-    failures = useData('/manage/failures');
+  const rates = useData("/manage/rates"),
+    users = useData("/manage/users"),
+    failures = useData("/manage/failures");
   return (
     <>
       <ErrorBox error={err} />
@@ -24,18 +41,20 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
       <div className="settings-grid">
         <section className="panel padded">
           <h2>Organisation preferences</h2>
-          <p className="muted">Dates and reports follow your organisation’s timezone.</p>
+          <p className="muted">
+            Dates and reports follow your organisation’s timezone.
+          </p>
           <Form
             onSubmit={async (e) => {
               e.preventDefault();
               try {
-                await api('/manage/organisation', 'PATCH', {
+                await api("/manage/organisation", "PATCH", {
                   timezone: form.timezone,
                   base_currency: form.base_currency,
                   default_terms: form.default_terms,
                 });
-                setMessage('Organisation settings saved.');
-                setErr('');
+                setMessage("Organisation settings saved.");
+                setErr("");
                 reload();
               } catch (e: any) {
                 setErr(e.message);
@@ -49,12 +68,20 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
                 onChange={(e) => setForm({ ...form, timezone: e.target.value })}
               />
             </Field>
-            <Field label="Base currency" hint="Locked once invoices have been submitted.">
+            <Field
+              label="Base currency"
+              hint="Locked once invoices have been submitted."
+            >
               <input
                 required
                 maxLength={3}
                 value={form.base_currency}
-                onChange={(e) => setForm({ ...form, base_currency: e.target.value.toUpperCase() })}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    base_currency: e.target.value.toUpperCase(),
+                  })
+                }
               />
             </Field>
             <Field label="Default payment terms">
@@ -62,7 +89,9 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
                 required
                 value={form.default_terms}
                 placeholder="Net 30"
-                onChange={(e) => setForm({ ...form, default_terms: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, default_terms: e.target.value })
+                }
               />
             </Field>
             <button className="primary">Save preferences</button>
@@ -79,10 +108,10 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
             onSubmit={async (e) => {
               e.preventDefault();
               try {
-                await api('/manage/rates', 'POST', rate);
+                await api("/manage/rates", "POST", rate);
                 rates.load();
-                setRate({ ...rate, rate: '' });
-                setErr('');
+                setRate({ ...rate, rate: "" });
+                setErr("");
               } catch (e: any) {
                 setErr(e.message);
               }
@@ -95,7 +124,9 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
                   minLength={3}
                   maxLength={3}
                   value={rate.currency}
-                  onChange={(e) => setRate({ ...rate, currency: e.target.value.toUpperCase() })}
+                  onChange={(e) =>
+                    setRate({ ...rate, currency: e.target.value.toUpperCase() })
+                  }
                 />
               </Field>
               <Field label="Effective date">
@@ -103,7 +134,9 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
                   type="date"
                   required
                   value={rate.rate_date}
-                  onChange={(e) => setRate({ ...rate, rate_date: e.target.value })}
+                  onChange={(e) =>
+                    setRate({ ...rate, rate_date: e.target.value })
+                  }
                 />
               </Field>
               <Field label="Rate">
@@ -149,10 +182,10 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
             className="secondary"
             onClick={() =>
               setUserForm({
-                name: '',
-                email: '',
-                password: '',
-                role: 'Clerk',
+                name: "",
+                email: "",
+                password: "",
+                role: "Clerk",
                 timezone: org.timezone,
               })
             }
@@ -185,7 +218,9 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
                 <td>
                   <button
                     className="secondary"
-                    onClick={() => setUserForm({ ...u, active: !!u.active, password: '' })}
+                    onClick={() =>
+                      setUserForm({ ...u, active: !!u.active, password: "" })
+                    }
                   >
                     Edit user
                   </button>
@@ -225,7 +260,10 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
                       className="secondary"
                       onClick={async () => {
                         try {
-                          await api('/manage/failures/' + j.id + '/retry', 'POST');
+                          await api(
+                            "/manage/failures/" + j.id + "/retry",
+                            "POST",
+                          );
                           failures.load();
                         } catch (e: any) {
                           setErr(e.message);
@@ -245,7 +283,7 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
       </section>
       {userForm && (
         <Modal
-          title={userForm.id ? 'Edit team member' : 'Add a team member'}
+          title={userForm.id ? "Edit team member" : "Add a team member"}
           close={() => setUserForm(null)}
         >
           <Form
@@ -253,8 +291,8 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
               e.preventDefault();
               try {
                 await api(
-                  '/manage/users' + (userForm.id ? '/' + userForm.id : ''),
-                  userForm.id ? 'PATCH' : 'POST',
+                  "/manage/users" + (userForm.id ? "/" + userForm.id : ""),
+                  userForm.id ? "PATCH" : "POST",
                   { ...userForm, password: userForm.password || undefined },
                 );
                 setUserForm(null);
@@ -265,28 +303,32 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
             }}
           >
             {[
-              ['name', 'Full name', 'text'],
-              ['email', 'Email', 'email'],
-              ['password', 'Initial password', 'password'],
-              ['timezone', 'Timezone', 'text'],
+              ["name", "Full name", "text"],
+              ["email", "Email", "email"],
+              ["password", "Initial password", "password"],
+              ["timezone", "Timezone", "text"],
             ].map(([key, label, type]) => (
               <Field label={label!} key={key}>
                 <input
-                  required={key !== 'password' || !userForm.id}
+                  required={key !== "password" || !userForm.id}
                   type={type}
-                  minLength={key === 'password' ? 12 : 1}
-                  maxLength={key === 'password' ? 128 : 190}
+                  minLength={key === "password" ? 12 : 1}
+                  maxLength={key === "password" ? 128 : 190}
                   value={userForm[key!]}
-                  onChange={(e) => setUserForm({ ...userForm, [key!]: e.target.value })}
+                  onChange={(e) =>
+                    setUserForm({ ...userForm, [key!]: e.target.value })
+                  }
                 />
               </Field>
             ))}
             <Field label="Role">
               <CustomSelect
                 value={userForm.role}
-                onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
+                onChange={(e) =>
+                  setUserForm({ ...userForm, role: e.target.value })
+                }
               >
-                {['Clerk', 'Approver', 'Admin'].map((r) => (
+                {["Clerk", "Approver", "Admin"].map((r) => (
                   <option key={r}>{r}</option>
                 ))}
               </CustomSelect>
@@ -297,13 +339,17 @@ export function SettingsPage({ me, org, reload }: { me: Obj; org: Obj; reload: (
                 <input
                   type="checkbox"
                   checked={userForm.active}
-                  onChange={(e) => setUserForm({ ...userForm, active: e.target.checked })}
-                />{' '}
+                  onChange={(e) =>
+                    setUserForm({ ...userForm, active: e.target.checked })
+                  }
+                />{" "}
                 Account active
               </label>
             )}
             <div className="form-actions">
-              <button className="primary">{userForm.id ? 'Save user' : 'Create user'}</button>
+              <button className="primary">
+                {userForm.id ? "Save user" : "Create user"}
+              </button>
             </div>
           </Form>
         </Modal>

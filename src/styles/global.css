@@ -3,7 +3,7 @@
     Inter,
     -apple-system,
     BlinkMacSystemFont,
-    'Segoe UI',
+    "Segoe UI",
     sans-serif;
   color: #243c35;
   background: #f7f8f5;
@@ -1333,7 +1333,7 @@ summary {
   overflow: hidden;
 }
 .login-story:after {
-  content: '';
+  content: "";
   width: 420px;
   height: 420px;
   position: absolute;
@@ -1726,21 +1726,108 @@ summary {
 }
 
 /* One themed dropdown for filters, editors and single/multiple selection. */
-.custom-select { position: relative; min-width: 0; }
-.custom-select > select[hidden] { display: none !important; }
-.custom-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--border, #dce3da); border-radius: 8px; background: #fff; color: #263f36; font: inherit; font-weight: 400; text-align: left; cursor: pointer; box-shadow: none; }
-.custom-select-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.custom-select-trigger > svg { flex-shrink: 0; }
-.custom-select-trigger:hover { background: #f6f8f3; }
-.custom-select-trigger:focus-visible, .custom-select-trigger[aria-expanded="true"] { outline: 2px solid #648b76; outline-offset: 2px; }
-.custom-select-trigger[aria-invalid="true"] { border-color: #a43d36; }
-.custom-select-trigger:disabled { opacity: .55; cursor: not-allowed; }
-.custom-select-menu { position: fixed; z-index: 1000; overflow-y: auto; overscroll-behavior: contain; padding: 5px; border: 1px solid #cbd7cd; border-radius: 10px; background: #fff; color: #263f36; box-shadow: 0 12px 32px #16382b24; box-sizing: border-box; }
-.custom-select-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
-.custom-select-option.is-active { background: #edf3eb; }
-.custom-select-option[aria-selected="true"] { color: #194d3b; font-weight: 600; }
-.custom-select-option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-.filterbar > .custom-select { flex: 1; min-width: 140px; }
-.subfilters .custom-select { min-width: 125px; }
-.condition .custom-select { min-width: 0; flex: 1; }
-@media (max-width: 700px) { .filterbar > .custom-select { width: 100%; min-width: 0; } .custom-select-option { min-height: 44px; } }
+.custom-select {
+  position: relative;
+  min-width: 0;
+}
+.custom-select > select[hidden] {
+  display: none !important;
+}
+.custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #dce3da);
+  border-radius: 8px;
+  background: #fff;
+  color: #263f36;
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+}
+.custom-select-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.custom-select-trigger > svg {
+  flex-shrink: 0;
+}
+.custom-select-trigger:hover {
+  background: #f6f8f3;
+}
+.custom-select-trigger:focus-visible,
+.custom-select-trigger[aria-expanded="true"] {
+  outline: 2px solid #648b76;
+  outline-offset: 2px;
+}
+.custom-select-trigger[aria-invalid="true"] {
+  border-color: #a43d36;
+}
+.custom-select-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.custom-select-menu {
+  position: fixed;
+  z-index: 1000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid #cbd7cd;
+  border-radius: 10px;
+  background: #fff;
+  color: #263f36;
+  box-shadow: 0 12px 32px #16382b24;
+  box-sizing: border-box;
+}
+.custom-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.custom-select-option.is-active {
+  background: #edf3eb;
+}
+.custom-select-option[aria-selected="true"] {
+  color: #194d3b;
+  font-weight: 600;
+}
+.custom-select-option[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.filterbar > .custom-select {
+  flex: 1;
+  min-width: 140px;
+}
+.subfilters .custom-select {
+  min-width: 125px;
+}
+.condition .custom-select {
+  min-width: 0;
+  flex: 1;
+}
+@media (max-width: 700px) {
+  .filterbar > .custom-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .custom-select-option {
+    min-height: 44px;
+  }
+}

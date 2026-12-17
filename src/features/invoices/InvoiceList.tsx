@@ -1,8 +1,8 @@
-import { CustomSelect } from '../../shared/components/CustomSelect';
-import { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Search, Download } from 'lucide-react';
-import { type Obj, api, states, ErrorBox, useData } from '../../shared';
-import { InvoiceTable } from './InvoiceTable';
+import { CustomSelect } from "../../shared/components/CustomSelect";
+import { useState, useEffect } from "react";
+import { ArrowLeft, ArrowRight, Search, Download } from "lucide-react";
+import { type Obj, api, states, ErrorBox, useData } from "../../shared";
+import { InvoiceTable } from "./InvoiceTable";
 
 export function InvoiceList({
   me,
@@ -14,32 +14,34 @@ export function InvoiceList({
   refresh: number;
 }) {
   const [filters, setFilters] = useState<Obj>({
-      state: '',
-      supplier: '',
-      approver: '',
-      from: '',
-      to: '',
-      search: '',
-      sort: 'id',
-      direction: 'desc',
+      state: "",
+      supplier: "",
+      approver: "",
+      from: "",
+      to: "",
+      search: "",
+      sort: "id",
+      direction: "desc",
     }),
-    [cursor, setCursor] = useState(''),
+    [cursor, setCursor] = useState(""),
     [stack, setStack] = useState<string[]>([]),
-    [message, setMessage] = useState('');
+    [message, setMessage] = useState("");
   const params = new URLSearchParams(
     Object.entries({ ...filters, cursor })
       .filter(([, v]) => v)
       .map(([k, v]) => [k, String(v)]),
   ).toString();
-  const { data, error, load } = useData('/invoices?' + params);
-  const users = useData('/manage/users');
-  const suppliers = useData(me.role === 'Approver' ? '/manage/users' : '/manage/suppliers');
+  const { data, error, load } = useData("/invoices?" + params);
+  const users = useData("/manage/users");
+  const suppliers = useData(
+    me.role === "Approver" ? "/manage/users" : "/manage/suppliers",
+  );
   useEffect(() => {
     load();
   }, [refresh]);
   const filter = (k: string, v: string) => {
     setFilters({ ...filters, [k]: v });
-    setCursor('');
+    setCursor("");
     setStack([]);
   };
   return (
@@ -52,24 +54,24 @@ export function InvoiceList({
               aria-label="Search invoices"
               placeholder="Search invoice or supplier…"
               value={filters.search}
-              onChange={(e) => filter('search', e.target.value)}
+              onChange={(e) => filter("search", e.target.value)}
             />
           </div>
           <CustomSelect
             aria-label="Filter by state"
             value={filters.state}
-            onChange={(e) => filter('state', e.target.value)}
+            onChange={(e) => filter("state", e.target.value)}
           >
             <option value="">All statuses</option>
             {states.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </CustomSelect>
-          {me.role !== 'Approver' && (
+          {me.role !== "Approver" && (
             <CustomSelect
               aria-label="Filter by supplier"
               value={filters.supplier}
-              onChange={(e) => filter('supplier', e.target.value)}
+              onChange={(e) => filter("supplier", e.target.value)}
             >
               <option value="">All suppliers</option>
               {suppliers.data?.map((s: Obj) => (
@@ -82,11 +84,11 @@ export function InvoiceList({
           <CustomSelect
             aria-label="Filter by approver"
             value={filters.approver}
-            onChange={(e) => filter('approver', e.target.value)}
+            onChange={(e) => filter("approver", e.target.value)}
           >
             <option value="">All approvers</option>
             {users.data
-              ?.filter((u: Obj) => u.role !== 'Clerk' && u.active)
+              ?.filter((u: Obj) => u.role !== "Clerk" && u.active)
               .map((u: Obj) => (
                 <option value={u.id} key={u.id}>
                   {u.name}
@@ -96,27 +98,27 @@ export function InvoiceList({
         </div>
         <div className="filterbar subfilters">
           <label>
-            From{' '}
+            From{" "}
             <input
               aria-label="From date"
               type="date"
               value={filters.from}
-              onChange={(e) => filter('from', e.target.value)}
+              onChange={(e) => filter("from", e.target.value)}
             />
           </label>
           <label>
-            To{' '}
+            To{" "}
             <input
               aria-label="To date"
               type="date"
               value={filters.to}
-              onChange={(e) => filter('to', e.target.value)}
+              onChange={(e) => filter("to", e.target.value)}
             />
           </label>
           <CustomSelect
             aria-label="Sort invoices"
             value={filters.sort}
-            onChange={(e) => filter('sort', e.target.value)}
+            onChange={(e) => filter("sort", e.target.value)}
           >
             <option value="id">Newest added</option>
             <option value="invoice_date">Invoice date</option>
@@ -127,7 +129,7 @@ export function InvoiceList({
           <CustomSelect
             aria-label="Sort direction"
             value={filters.direction}
-            onChange={(e) => filter('direction', e.target.value)}
+            onChange={(e) => filter("direction", e.target.value)}
           >
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
@@ -137,15 +139,17 @@ export function InvoiceList({
             onClick={async () => {
               try {
                 await api(
-                  '/manage/exports',
-                  'POST',
+                  "/manage/exports",
+                  "POST",
                   Object.fromEntries(
                     Object.entries(filters).filter(
-                      ([k, v]) => v && !['sort', 'direction'].includes(k),
+                      ([k, v]) => v && !["sort", "direction"].includes(k),
                     ),
                   ),
                 );
-                setMessage('Export queued. Download it from Exports when ready.');
+                setMessage(
+                  "Export queued. Download it from Exports when ready.",
+                );
               } catch (e: any) {
                 setMessage(e.message);
               }
