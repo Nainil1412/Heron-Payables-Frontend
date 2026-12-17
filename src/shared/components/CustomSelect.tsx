@@ -157,10 +157,12 @@ export function CustomSelect({
     };
   }, [open]);
   useEffect(() => {
-    if (open)
-      menu.current
-        ?.querySelector<HTMLElement>(`[data-index="${active}"]`)
-        ?.scrollIntoView({ block: "nearest" });
+    const container = menu.current;
+    const item = container?.querySelector<HTMLElement>(`[data-index="${active}"]`);
+    if (!open || !container || !item) return;
+    if (item.offsetTop < container.scrollTop) container.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > container.scrollTop + container.clientHeight)
+      container.scrollTop = item.offsetTop + item.offsetHeight - container.clientHeight;
   }, [open, active]);
   return (
     <div className={`custom-select ${className || ""}`}>
