@@ -267,6 +267,7 @@ export function Rules() {
                       </option>
                     ))}
                   </CustomSelect>
+                  <Field label={`Condition ${n + 1} ${c.op === "in" ? "values" : "value"}`}>
                   {c.op === "in" ? (
                     <input
                       aria-label={`Condition ${n + 1} values`}
@@ -291,6 +292,7 @@ export function Rules() {
                     />
                   ) : c.field === "category" ? (
                     <CustomSelect
+                      required
                       aria-label={`Condition ${n + 1} value`}
                       value={c.value}
                       onChange={(e) => cond(n, "value", e.target.value)}
@@ -302,6 +304,7 @@ export function Rules() {
                     </CustomSelect>
                   ) : c.field === "supplier" ? (
                     <CustomSelect
+                      required
                       aria-label={`Condition ${n + 1} value`}
                       value={c.value}
                       onChange={(e) => cond(n, "value", Number(e.target.value))}
@@ -335,6 +338,7 @@ export function Rules() {
                       }
                     />
                   )}
+                  </Field>
                   <button
                     type="button"
                     className="icon"

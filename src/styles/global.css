@@ -1831,3 +1831,13 @@ summary {
     min-height: 44px;
   }
 }
+
+.field .field-error {
+  color: #b94332;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin-top: 0.35rem;
+}
+.field [aria-invalid="true"] {
+  border-color: #b94332;
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Upload } from 'lucide-react';
-import { api, ErrorBox, Modal, Form } from '../../shared';
+import { api, ErrorBox, Modal, Form, Field } from '../../shared';
 
 export function UploadModal({ close, done }: { close: () => void; done: (id: number) => void }) {
   const [file, setFile] = useState<File | null>(null),
@@ -28,10 +28,11 @@ export function UploadModal({ close, done }: { close: () => void; done: (id: num
           }
         }}
       >
-        <label className="dropzone">
+        <div className="dropzone">
           <Upload size={32} />
           <strong>{file ? file.name : 'Choose an invoice PDF'}</strong>
           <span>Text-based PDFs only · up to 10 MB</span>
+          <Field label="Invoice PDF">
           <input
             aria-label="Invoice PDF"
             type="file"
@@ -39,7 +40,8 @@ export function UploadModal({ close, done }: { close: () => void; done: (id: num
             required
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
-        </label>
+          </Field>
+        </div>
         <ErrorBox error={error} />
         <div className="form-actions">
           <button type="button" className="secondary" onClick={close}>

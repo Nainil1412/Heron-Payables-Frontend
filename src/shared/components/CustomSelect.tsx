@@ -191,6 +191,7 @@ export function CustomSelect({
         type="button"
         role="combobox"
         aria-label={props["aria-label"]}
+        aria-invalid={props["aria-invalid"]}
         aria-describedby={props["aria-describedby"]}
         aria-labelledby={props["aria-labelledby"]}
         aria-expanded={open}
