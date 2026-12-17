@@ -51,14 +51,15 @@ export function Rules() {
     }
   };
   const move = async (index: number, delta: number) => {
+    setBusy(true);
     const ids = data.map((r: Obj) => r.id);
     [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
     try {
       await api("/manage/rules/reorder", "POST", { ids });
-      load();
+      await load();
     } catch (e: any) {
       setErr(e.message);
-    }
+    } finally { setBusy(false); }
   };
   const cond = (idx: number, key: string, value: any) =>
     setForm({
@@ -117,7 +118,7 @@ export function Rules() {
               <button
                 className="icon"
                 aria-label={`Move ${r.name} up`}
-                disabled={!index}
+                disabled={busy || !index}
                 onClick={() => move(index, -1)}
               >
                 <ArrowUp size={16} />
@@ -125,7 +126,7 @@ export function Rules() {
               <button
                 className="icon"
                 aria-label={`Move ${r.name} down`}
-                disabled={index === data.length - 1}
+                disabled={busy || index === data.length - 1}
                 onClick={() => move(index, 1)}
               >
                 <ArrowDown size={16} />
@@ -141,16 +142,18 @@ export function Rules() {
               </button>
               <button
                 className="text-button"
+                disabled={busy}
                 onClick={async () => {
+                  setBusy(true);
                   try {
                     await api("/manage/rules/" + r.id, "PATCH", {
                       ...r,
                       enabled: !r.enabled,
                     });
-                    load();
+                    await load();
                   } catch (e: any) {
                     setErr(e.message);
-                  }
+                  } finally { setBusy(false); }
                 }}
               >
                 {r.enabled ? "Disable" : "Enable"}
