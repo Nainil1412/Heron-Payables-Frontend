@@ -145,7 +145,7 @@ export function CustomSelect({
     };
     const close = () => setOpen(false);
     const scroll = (event: Event) => {
-      if (!menu.current?.contains(event.target as Node)) close();
+      if (!menu.current?.contains(event.target as Node)) show();
     };
     document.addEventListener("pointerdown", dismiss);
     window.addEventListener("resize", close);
