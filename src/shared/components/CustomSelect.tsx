@@ -205,6 +205,7 @@ export function CustomSelect({
         }}
         onKeyDown={(event) => {
           if (event.key === "Escape" || event.key === "Tab") {
+            if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); }
             setOpen(false);
             return;
           }
