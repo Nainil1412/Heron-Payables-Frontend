@@ -25,7 +25,7 @@ export function InvoiceList({
       .filter(([, v]) => v)
       .map(([k, v]) => [k, String(v)]),
   ).toString();
-  const { data, error, load } = useData("/invoices?" + params);
+  const { data, error, load, loading } = useData("/invoices?" + params);
   const users = useData("/manage/users");
   const suppliers = useData(
     me.role === "Approver" ? "/manage/users" : "/manage/suppliers",
@@ -40,7 +40,7 @@ export function InvoiceList({
   };
   return (
     <>
-      <section className="panel">
+      <section className="panel" aria-busy={loading}>
         <div className="filterbar">
           <div className="search">
             <Search size={17} />
@@ -167,6 +167,7 @@ export function InvoiceList({
         </div>
         <ErrorBox error={error} />
         {message && <div className="info-note">{message}</div>}
+        {loading && data && <p className="muted" role="status">Updating invoices…</p>}
         {data ? (
           <InvoiceTable items={data.items} open={open} />
         ) : (
@@ -177,7 +178,7 @@ export function InvoiceList({
           <div>
             <button
               className="secondary"
-              disabled={!stack.length}
+              disabled={loading || !stack.length}
               onClick={() => {
                 setCursor(stack.at(-1)!);
                 setStack(stack.slice(0, -1));
@@ -187,7 +188,7 @@ export function InvoiceList({
             </button>
             <button
               className="secondary"
-              disabled={!data?.next_cursor}
+              disabled={loading || !data?.next_cursor}
               onClick={() => {
                 setStack([...stack, cursor]);
                 setCursor(data.next_cursor);
