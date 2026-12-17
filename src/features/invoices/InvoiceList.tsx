@@ -1,6 +1,6 @@
 import { CustomSelect } from "../../shared/components/CustomSelect";
 import { useState, useEffect } from "react";
-import { ArrowLeft, ArrowRight, Search, Download } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, Download, RotateCcw } from "lucide-react";
 import { type Obj, api, states, ErrorBox, useData } from "../../shared";
 import { InvoiceTable } from "./InvoiceTable";
 
@@ -13,16 +13,10 @@ export function InvoiceList({
   open: (n: number) => void;
   refresh: number;
 }) {
-  const [filters, setFilters] = useState<Obj>({
-      state: "",
-      supplier: "",
-      approver: "",
-      from: "",
-      to: "",
-      search: "",
-      sort: "id",
-      direction: "desc",
-    }),
+  const defaults: Obj = {
+    state: "", supplier: "", approver: "", from: "", to: "", search: "", sort: "id", direction: "desc",
+  };
+  const [filters, setFilters] = useState<Obj>(defaults),
     [cursor, setCursor] = useState(""),
     [stack, setStack] = useState<string[]>([]),
     [message, setMessage] = useState("");
@@ -134,6 +128,19 @@ export function InvoiceList({
             <option value="desc">Descending</option>
             <option value="asc">Ascending</option>
           </CustomSelect>
+          <button
+            type="button"
+            className="secondary"
+            disabled={!Object.keys(defaults).some((key) => filters[key] !== defaults[key]) && !cursor}
+            onClick={() => {
+              setFilters({ ...defaults });
+              setCursor("");
+              setStack([]);
+              setMessage("");
+            }}
+          >
+            <RotateCcw size={15} /> Clear filters
+          </button>
           <button
             className="secondary"
             onClick={async () => {
