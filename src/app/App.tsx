@@ -1,5 +1,5 @@
 import { PersonalTimezoneForm } from '../features/settings/PersonalTimezoneForm';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Plus,
   LayoutDashboard,
@@ -45,6 +45,14 @@ export const navigation = [
   ['Settings', Settings],
 ] as const;
 
+function workspaceKey(user: Obj) {
+  return `heron:workspace:${user.org_id ?? ''}:${user.id}`;
+}
+function permittedPage(page: string, role: string) {
+  return navigation.some(([name]) => name === page) &&
+    (['Overview', 'Invoices', 'Exports'].includes(page) || role === 'Admin' ||
+      (page === 'Suppliers' && role === 'Clerk'));
+}
 export function App() {
   const [me, setMe] = useState<Obj | null>(null),
     [checking, setChecking] = useState(true),
@@ -56,30 +64,61 @@ export function App() {
   const [org, setOrg] = useState<Obj>({});
   const [refresh, setRefresh] = useState(0);
   const reload = () => setRefresh((v) => v + 1);
-  const loadMe = async () => {
+  const activeUser = useRef<string | null>(null);
+  const clearWorkspace = () => {
+    setPage('Overview');
+    setSelected(null);
+    setUpload(false);
+    setMobile(false);
+    setProfile(false);
+    setOrg({});
+  };
+  const loadMe = async (freshLogin = false) => {
     try {
       const u = await api('/me');
+      const identity = workspaceKey(u);
+      if (freshLogin || activeUser.current !== identity) {
+        let saved: { page?: string; selected?: number } = {};
+        if (!freshLogin) {
+          try {
+            const parsed = JSON.parse(sessionStorage.getItem(identity) || '{}');
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+          } catch { /* Storage may be unavailable. */ }
+        }
+        clearWorkspace();
+        const restored = saved.page && permittedPage(saved.page, u.role) ? saved.page : 'Overview';
+        setPage(restored);
+        if (!freshLogin && Number.isSafeInteger(saved.selected) && Number(saved.selected) > 0)
+          setSelected(Number(saved.selected));
+      }
+      activeUser.current = identity;
       setMe(u);
       setOrg(await api('/manage/organisation'));
     } catch {
       setMe(null);
+      activeUser.current = null;
+      clearWorkspace();
     } finally {
       setChecking(false);
     }
   };
   useEffect(() => {
     loadMe();
-    const expired = () => setMe(null);
+    const expired = () => { setMe(null); activeUser.current = null; clearWorkspace(); };
     window.addEventListener('heron-session-expired', expired);
     return () => window.removeEventListener('heron-session-expired', expired);
   }, []);
+  useEffect(() => {
+    if (!me) return;
+    try { sessionStorage.setItem(workspaceKey(me), JSON.stringify({ page, selected })); } catch { /* Private browsing may block storage. */ }
+  }, [me, page, selected]);
   const connection = useLiveEvents('/api/events', {
     enabled: !!me,
     onChange: reload,
     onReconnect: reload,
   });
   if (checking) return <div className="loading">Opening your workspace…</div>;
-  if (!me) return <Login done={loadMe} />;
+  if (!me) return <Login done={() => loadMe(true)} />;
   const admin = me.role === 'Admin',
     clerk = admin || me.role === 'Clerk';
   const nav = (p: string) => {
@@ -144,6 +183,9 @@ export function App() {
               aria-label="Sign out"
               onClick={async () => {
                 await api('/auth/logout', 'POST');
+                try { sessionStorage.removeItem(workspaceKey(me)); } catch { /* Storage may be unavailable. */ }
+                activeUser.current = null;
+                clearWorkspace();
                 setMe(null);
               }}
             >
