@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { api, Field, Form, ErrorBox } from '../../shared';
+import { TimezoneSelect } from "../../shared/components/TimezoneSelect";
+import { useState } from "react";
+import { api, Field, Form, ErrorBox } from "../../shared";
 export function PersonalTimezoneForm({
   timezone,
   reload,
@@ -8,8 +9,8 @@ export function PersonalTimezoneForm({
   reload: () => void | Promise<void>;
 }) {
   const [zone, setZone] = useState(timezone),
-    [error, setError] = useState(''),
-    [message, setMessage] = useState(''),
+    [error, setError] = useState(""),
+    [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   return (
     <>
@@ -17,19 +18,21 @@ export function PersonalTimezoneForm({
       <Form
         onSubmit={async (event) => {
           event.preventDefault();
-          setError('');
-          setMessage('');
+          setError("");
+          setMessage("");
           try {
-            new Intl.DateTimeFormat('en-GB', { timeZone: zone }).format();
+            new Intl.DateTimeFormat("en-GB", { timeZone: zone }).format();
           } catch {
-            setError('Enter a valid timezone, such as Asia/Kolkata or Europe/London.');
+            setError(
+              "Enter a valid timezone, such as Asia/Kolkata or Europe/London.",
+            );
             return;
           }
           setBusy(true);
           try {
-            await api('/me', 'PATCH', { timezone: zone });
+            await api("/me", "PATCH", { timezone: zone });
             await reload();
-            setMessage('Your timezone was saved.');
+            setMessage("Your timezone was saved.");
           } catch (error: any) {
             setError(error.message);
           } finally {
@@ -38,7 +41,15 @@ export function PersonalTimezoneForm({
         }}
       >
         <Field label="Timezone for activity timestamps">
-          <input required value={zone} onChange={(event) => setZone(event.target.value)} />
+          <TimezoneSelect
+            required
+            value={zone}
+            onChange={(event) => {
+              setZone(event.target.value);
+              setError("");
+              setMessage("");
+            }}
+          />
         </Field>
         <ErrorBox error={error} />
         {message && <p role="status">{message}</p>}

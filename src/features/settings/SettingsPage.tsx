@@ -1,3 +1,4 @@
+import { TimezoneSelect } from "../../shared/components/TimezoneSelect";
 import { CustomSelect } from "../../shared/components/CustomSelect";
 import { PersonalTimezoneForm } from "./PersonalTimezoneForm";
 import { useState } from "react";
@@ -62,7 +63,7 @@ export function SettingsPage({
             }}
           >
             <Field label="Organisation timezone">
-              <input
+              <TimezoneSelect
                 required
                 value={form.timezone}
                 onChange={(e) => setForm({ ...form, timezone: e.target.value })}
@@ -306,7 +307,6 @@ export function SettingsPage({
               ["name", "Full name", "text"],
               ["email", "Email", "email"],
               ["password", "Initial password", "password"],
-              ["timezone", "Timezone", "text"],
             ].map(([key, label, type]) => (
               <Field label={label!} key={key}>
                 <input
@@ -321,6 +321,15 @@ export function SettingsPage({
                 />
               </Field>
             ))}
+            <Field label="Timezone">
+              <TimezoneSelect
+                required
+                value={userForm.timezone}
+                onChange={(e) =>
+                  setUserForm({ ...userForm, timezone: e.target.value })
+                }
+              />
+            </Field>
             <Field label="Role">
               <CustomSelect
                 value={userForm.role}
