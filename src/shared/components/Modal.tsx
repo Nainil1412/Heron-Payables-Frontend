@@ -1,5 +1,27 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+let scrollLocks = 0;
+let restorePageScroll = () => {};
+function lockPageScroll() {
+  if (scrollLocks++ === 0) {
+    const body = document.body;
+    const root = document.documentElement;
+    const x = window.scrollX, y = window.scrollY;
+    const previous = { position: body.style.position, top: body.style.top, left: body.style.left, width: body.style.width, overflow: body.style.overflow, rootOverflow: root.style.overflow };
+    body.style.position = 'fixed';
+    body.style.top = `-${y}px`;
+    body.style.left = `-${x}px`;
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    root.style.overflow = 'hidden';
+    restorePageScroll = () => {
+      Object.assign(body.style, { position: previous.position, top: previous.top, left: previous.left, width: previous.width, overflow: previous.overflow });
+      root.style.overflow = previous.rootOverflow;
+      window.scrollTo(x, y);
+    };
+  }
+  return () => { if (--scrollLocks === 0) restorePageScroll(); };
+}
 export function Modal({
   title,
   children,
@@ -16,6 +38,7 @@ export function Modal({
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
+    const unlockScroll = lockPageScroll();
     const trigger = triggerRef.current;
     const focusable = () =>
       Array.from(
@@ -60,6 +83,7 @@ export function Modal({
     };
     document.addEventListener('keydown', keydown);
     return () => {
+      unlockScroll();
       document.removeEventListener('keydown', keydown);
       if (trigger?.isConnected) trigger.focus();
     };

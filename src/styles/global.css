@@ -1841,3 +1841,5 @@ summary {
 .field [aria-invalid="true"] {
   border-color: #b94332;
 }
+
+.modal { overscroll-behavior: contain; }
